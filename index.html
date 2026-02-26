@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000">
+<meta name="apple-mobile-web-app-title" content="MT Advisor">
+<title>Monster Train Advisor</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --hell:#e74c3c;--awoken:#27ae60;--sty:#2980b9;
+  --umbra:#9b59b6;--melt:#e67e22;--wurm:#1abc9c;
+  --muted:rgba(255,255,255,0.42);--dim:rgba(255,255,255,0.16);
+}
+html,body{background:#000;color:#fff;font-family:'Inter',sans-serif;height:100%;overflow:hidden;}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:560px;margin:0 auto;}
+
+/* TOP */
+#topBar{display:flex;align-items:center;justify-content:space-between;padding:15px 18px 11px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;background:#000;z-index:50;}
+#topTitle{font-family:‘Cinzel’,serif;font-size:.92rem;font-weight:800;letter-spacing:.08em;}
+#topSub{font-size:.58rem;color:var(–muted);letter-spacing:.04em;margin-top:2px;}
+#shareBtn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:8px 13px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:‘Inter’,sans-serif;white-space:nowrap;}
+#shareBtn.ready{border-color:rgba(255,255,255,.42);}
+
+/* CONTENT */
+#setupState{flex:1;overflow-y:auto;padding:14px 13px 100px;display:flex;flex-direction:column;gap:9px;}
+#storeState{flex:1;overflow-y:auto;padding:12px 13px 100px;display:none;}
+
+/* BOTTOM NAV */
+#btmNav{display:flex;border-top:1px solid rgba(255,255,255,.09);flex-shrink:0;background:#000;}
+.ntab{flex:1;padding:10px 4px 14px;text-align:center;background:none;border:none;color:var(–muted);font-family:‘Inter’,sans-serif;font-size:.56rem;font-weight:500;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;}
+.ntab.on{color:#fff;}
+.ntab .ti{font-size:.95rem;display:block;margin-bottom:2px;}
+
+/* BUBBLE */
+.bbl{background:#000;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:17px 17px;animation:fadeUp .26s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(9px);}to{opacity:1;transform:translateY(0);}}
+.bq{font-size:.64rem;color:var(–muted);letter-spacing:.07em;text-transform:uppercase;font-weight:600;margin-bottom:9px;}
+.btitle{font-family:‘Cinzel’,serif;font-size:.98rem;font-weight:800;margin-bottom:6px;line-height:1.3;}
+.bbody{font-size:.78rem;color:rgba(255,255,255,.7);line-height:1.6;}
+.bans{font-size:.84rem;font-weight:500;color:#fff;line-height:1.4;}
+
+/* BUTTONS */
+.bgrid{display:flex;flex-direction:column;gap:6px;margin-top:11px;}
+.bgrid.g2{display:grid;grid-template-columns:1fr 1fr;}
+.bgrid.g3{display:grid;grid-template-columns:1fr 1fr 1fr;}
+
+.cbtn{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:11px 12px;color:#fff;cursor:pointer;text-align:left;font-family:‘Inter’,sans-serif;-webkit-appearance:none;}
+.cbtn.sel,.cbtn:active{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.42);}
+.ci{font-size:1.1rem;display:block;margin-bottom:4px;}
+.cn{font-size:.79rem;font-weight:600;display:block;}
+.cs{font-size:.62rem;color:var(–muted);display:block;margin-top:3px;line-height:1.3;}
+/* clan tints */
+.ch{border-color:rgba(231,76,60,.28);}.ch.sel,.ch:active{background:rgba(231,76,60,.1);border-color:var(–hell);}
+.ca{border-color:rgba(39,174,96,.28);}.ca.sel,.ca:active{background:rgba(39,174,96,.1);border-color:var(–awoken);}
+.csg{border-color:rgba(41,128,185,.28);}.csg.sel,.csg:active{background:rgba(41,128,185,.1);border-color:var(–sty);}
+.cu{border-color:rgba(155,89,182,.28);}.cu.sel,.cu:active{background:rgba(155,89,182,.1);border-color:var(–umbra);}
+.cm{border-color:rgba(230,126,34,.28);}.cm.sel,.cm:active{background:rgba(230,126,34,.1);border-color:var(–melt);}
+.cw{border-color:rgba(26,188,156,.28);}.cw.sel,.cw:active{background:rgba(26,188,156,.1);border-color:var(–wurm);}
+
+.pbtn{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:12px 14px;color:#fff;cursor:pointer;text-align:left;font-family:‘Inter’,sans-serif;-webkit-appearance:none;}
+.pbtn.sel,.pbtn:active{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.44);}
+.pn{font-size:.82rem;font-weight:600;display:block;margin-bottom:3px;}
+.pd{font-size:.65rem;color:var(–muted);display:block;line-height:1.4;}
+
+.covg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:9px;}
+.covb{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:7px;padding:8px 3px;color:#fff;cursor:pointer;font-size:.76rem;font-weight:600;text-align:center;font-family:‘Inter’,sans-serif;-webkit-appearance:none;border-style:solid;}
+.covb.sel,.covb:active{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.5);}
+
+.mutg{display:flex;flex-direction:column;gap:5px;margin-top:9px;max-height:280px;overflow-y:auto;}
+.mcat{font-size:.57rem;letter-spacing:.1em;text-transform:uppercase;color:var(–muted);padding:6px 0 2px;font-weight:600;}
+.mbtn{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:9px 10px;color:#fff;cursor:pointer;display:flex;align-items:center;gap:9px;font-family:‘Inter’,sans-serif;-webkit-appearance:none;text-align:left;}
+.mbtn.sel{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.36);}
+.mchk{width:14px;height:14px;border:1px solid rgba(255,255,255,.22);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.58rem;}
+.mbtn.sel .mchk{background:#fff;color:#000;border-color:#fff;}
+.mn{font-size:.72rem;font-weight:600;}
+.mh{font-size:.62rem;color:var(–muted);}
+
+.rg{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:9px;}
+.rbtn{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:6px;padding:7px 2px;color:#fff;font-size:.7rem;font-weight:600;text-align:center;cursor:pointer;font-family:‘Inter’,sans-serif;-webkit-appearance:none;border-style:solid;}
+.rbtn.sel,.rbtn:active{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5);}
+
+.statrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px;}
+.statc{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:11px 12px;}
+.slbl{font-size:.57rem;color:var(–muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px;}
+.sctl{display:flex;align-items:center;gap:7px;}
+.sval{font-size:1rem;font-weight:700;flex:1;text-align:center;}
+.spm{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);border-radius:5px;width:24px;height:24px;color:#fff;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;-webkit-appearance:none;border-style:solid;flex-shrink:0;}
+
+.cfbtn{background:#fff;color:#000;border:none;border-radius:10px;padding:13px;font-size:.8rem;font-weight:700;cursor:pointer;width:100%;margin-top:11px;font-family:‘Cinzel’,serif;letter-spacing:.05em;-webkit-appearance:none;}
+.cfbtn:active{opacity:.8;}
+.cfbtn.sec{background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.14);}
+
+/* pills */
+.spills{display:flex;flex-wrap:wrap;margin-top:8px;gap:5px;}
+.spill{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:4px 10px;font-size:.63rem;color:rgba(255,255,255,.66);}
+
+/* STORE */
+#storeState{background:#000;color:#fff;}
+.store-banner{border-radius:14px;margin-bottom:10px;overflow:hidden;border:1px solid rgba(255,255,255,.12);}
+.store-banner-hdr{padding:16px 16px 14px;cursor:pointer;display:flex;align-items:center;gap:14px;position:relative;}
+.store-banner-art{font-size:2.4rem;line-height:1;flex-shrink:0;filter:drop-shadow(0 0 12px currentColor);}
+.store-banner-info{flex:1;}
+.store-banner-name{font-family:‘Cinzel’,serif;font-size:.92rem;font-weight:800;letter-spacing:.04em;color:#fff;}
+.store-banner-sub{font-size:.68rem;color:rgba(255,255,255,.5);margin-top:3px;}
+.store-banner-badge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:3px 10px;font-size:.65rem;color:#fff;font-weight:600;flex-shrink:0;}
+.store-banner-badge.has{background:rgba(39,174,96,.2);border-color:rgba(39,174,96,.5);color:#2ecc71;}
+.store-banner-body{border-top:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);}
+/* Store colors */
+.sb-herzal .store-banner-hdr{background:linear-gradient(135deg,rgba(180,60,20,.25) 0%,rgba(0,0,0,0) 60%);}
+.sb-trinkets .store-banner-hdr{background:linear-gradient(135deg,rgba(160,100,20,.25) 0%,rgba(0,0,0,0) 60%);}
+.sb-steel .store-banner-hdr{background:linear-gradient(135deg,rgba(80,130,180,.25) 0%,rgba(0,0,0,0) 60%);}
+.sb-magic .store-banner-hdr{background:linear-gradient(135deg,rgba(120,50,180,.25) 0%,rgba(0,0,0,0) 60%);}
+.sb-divine .store-banner-hdr{background:linear-gradient(135deg,rgba(100,80,200,.35) 0%,rgba(0,0,0,0) 60%);}
+.sb-purged .store-banner-hdr{background:linear-gradient(135deg,rgba(60,60,60,.4) 0%,rgba(0,0,0,0) 60%);}
+.sb-boss .store-banner-hdr{background:linear-gradient(135deg,rgba(180,20,20,.25) 0%,rgba(0,0,0,0) 60%);}
+.sb-forge .store-banner-hdr{background:linear-gradient(135deg,rgba(80,80,80,.35) 0%,rgba(0,0,0,0) 60%);}
+.sb-hellvent .store-banner-hdr{background:linear-gradient(135deg,rgba(20,120,180,.25) 0%,rgba(0,0,0,0) 60%);}
+.sb-unstable .store-banner-hdr{background:linear-gradient(135deg,rgba(100,20,160,.25) 0%,rgba(0,0,0,0) 60%);}
+.sb-banner .store-banner-hdr{background:linear-gradient(135deg,rgba(180,140,20,.25) 0%,rgba(0,0,0,0) 60%);}
+.sb-pyre .store-banner-hdr{background:linear-gradient(135deg,rgba(200,60,20,.25) 0%,rgba(0,0,0,0) 60%);}
+.sb-forgotten .store-banner-hdr{background:linear-gradient(135deg,rgba(180,160,20,.2) 0%,rgba(0,0,0,0) 60%);}
+.sb-caverns .store-banner-hdr{background:linear-gradient(135deg,rgba(40,100,80,.3) 0%,rgba(0,0,0,0) 60%);}
+.sb-dtemple .store-banner-hdr{background:linear-gradient(135deg,rgba(100,80,200,.3) 0%,rgba(0,0,0,0) 60%);}
+.sb-dboons .store-banner-hdr{background:linear-gradient(135deg,rgba(200,160,20,.25) 0%,rgba(0,0,0,0) 60%);}
+.sitems{padding:4px 10px 8px;}
+.sitem{display:flex;align-items:flex-start;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;background:#000;}
+.sitem:last-child{border-bottom:none;}
+.sitem:active{background:rgba(255,255,255,.04);}
+.sichk{width:18px;height:18px;border:1px solid rgba(255,255,255,.2);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.65rem;margin-top:1px;background:#000;}
+.sitem.got .sichk{background:#fff;color:#000;border-color:#fff;}
+.siname{font-size:.82rem;font-weight:600;line-height:1.35;color:#fff;}
+.sidesc{font-size:.68rem;color:rgba(255,255,255,.5);line-height:1.4;margin-top:3px;}
+.srch{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:11px 14px;color:#fff;font-size:.84rem;width:100%;font-family:‘Inter’,sans-serif;outline:none;margin-bottom:10px;}
+.srch::placeholder{color:rgba(255,255,255,.35);}
+.achips{display:flex;flex-wrap:wrap;gap:5px;padding:10px 13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:12px;margin-bottom:10px;min-height:44px;align-content:flex-start;}
+.aclbl{font-size:.6rem;color:rgba(255,255,255,.4);font-weight:700;letter-spacing:.08em;text-transform:uppercase;width:100%;display:block;margin-bottom:6px;}
+.achip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:4px 10px;font-size:.65rem;color:#fff;cursor:pointer;}
+.ssec-title{font-family:‘Cinzel’,serif;font-size:.82rem;font-weight:600;letter-spacing:.05em;color:#fff;}
+.ssec-ct{font-size:.65rem;color:rgba(255,255,255,.5);background:rgba(255,255,255,.07);border-radius:9px;padding:2px 9px;color:#fff;}
+
+/* AI OVERLAY */
+#aiOv{position:fixed;inset:0;background:#000;z-index:500;display:flex;flex-direction:column;left:50%;transform:translateX(-50%) translateY(100%);width:100%;max-width:560px;transition:transform .3s cubic-bezier(.32,.72,0,1);}
+#aiOv.open{transform:translateX(-50%) translateY(0);}
+#aitop{display:flex;align-items:center;justify-content:space-between;padding:14px 17px 12px;border-bottom:1px solid rgba(255,255,255,.1);flex-shrink:0;}
+#aititle{font-family:‘Cinzel’,serif;font-size:.86rem;font-weight:800;letter-spacing:.06em;}
+#aiclose{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:7px;padding:6px 12px;font-size:.68rem;cursor:pointer;font-family:‘Inter’,sans-serif;}
+#aimsgs{flex:1;overflow-y:auto;padding:13px 13px;display:flex;flex-direction:column;gap:9px;}
+.aimsg{background:#000;border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:13px 15px;font-size:.79rem;line-height:1.65;color:#fff;white-space:pre-wrap;animation:fadeUp .22s ease both;}
+.aimsg.u{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:rgba(255,255,255,.74);}
+.aimsg.think{color:var(–muted);font-style:italic;}
+.aimsg.err{border-color:rgba(231,76,60,.4);color:rgba(255,120,100,.9);}
+#endpanel{border-top:1px solid rgba(255,255,255,.08);padding:9px 13px;display:flex;gap:7px;flex-shrink:0;}
+.ebtn{flex:1;padding:10px;border-radius:9px;font-size:.7rem;font-weight:700;cursor:pointer;font-family:‘Cinzel’,serif;letter-spacing:.04em;-webkit-appearance:none;border-style:solid;}
+.ebtn.win{background:rgba(39,174,96,.1);border-color:rgba(39,174,96,.4);color:#2ecc71;}
+.ebtn.loss{background:rgba(231,76,60,.1);border-color:rgba(231,76,60,.35);color:#e74c3c;}
+.ebtn.rst{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.13);color:rgba(255,255,255,.58);}
+#airow{display:flex;gap:8px;padding:10px 13px 20px;border-top:1px solid rgba(255,255,255,.09);flex-shrink:0;}
+#aiinput{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:10px 12px;color:#fff;font-size:.79rem;font-family:‘Inter’,sans-serif;outline:none;resize:none;max-height:80px;}
+#aiinput:focus{border-color:rgba(255,255,255,.28);}
+#aisend{background:#fff;color:#000;border:none;border-radius:9px;padding:10px 15px;font-size:.76rem;font-weight:700;cursor:pointer;font-family:‘Inter’,sans-serif;flex-shrink:0;}
+#aisend:disabled{opacity:.35;}
+
+/* KEY MODAL */
+#keyMod{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;}
+#keyMod.h{display:none;}
+.kbox{background:#000;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:24px 20px;width:100%;max-width:400px;}
+.ktitle{font-family:‘Cinzel’,serif;font-size:.92rem;font-weight:800;margin-bottom:6px;}
+.ksub{font-size:.71rem;color:var(–muted);margin-bottom:17px;line-height:1.5;}
+.kinput{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:9px;padding:11px 12px;color:#fff;font-size:.79rem;font-family:‘Inter’,sans-serif;width:100%;outline:none;margin-bottom:11px;}
+.ksave{background:#fff;color:#000;border:none;border-radius:9px;padding:12px;width:100%;font-size:.8rem;font-weight:700;cursor:pointer;font-family:‘Cinzel’,serif;letter-spacing:.04em;}
+
+::-webkit-scrollbar{width:2px;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px;}
+
+/* ── ENFORCED BLACK BG + WHITE TEXT ── */
+.bbl,.aimsg,.kbox,#aimsgs,#aiOv,textarea,input[type=“text”],input[type=“password”],.srch,.kinput,#aiinput{background:#000!important;color:#fff!important;}
+.bbl *{color:#fff!important;}
+.bq{color:rgba(255,255,255,0.45)!important;}
+.bbody{color:rgba(255,255,255,0.72)!important;}
+.bans{color:#fff!important;font-weight:600;}
+.aimsg{color:#fff!important;}
+.aimsg.u{color:rgba(255,255,255,0.75)!important;}
+.aimsg.think{color:rgba(255,255,255,0.45)!important;}
+.aimsg.err{color:rgba(255,120,100,0.9)!important;}
+.pn{color:#fff!important;}
+.pd{color:rgba(255,255,255,0.65)!important;}
+.pd strong{color:#fff!important;}
+.pd em{color:rgba(255,255,255,0.5)!important;font-style:italic;}
+.cn{color:#fff!important;}
+.cs{color:rgba(255,255,255,0.5)!important;}
+.mn{color:#fff!important;}
+.mh{color:rgba(255,255,255,0.45)!important;}
+.siname{color:#fff!important;}
+.sidesc{color:rgba(255,255,255,0.5)!important;}
+.ssec-title{color:#fff!important;}
+.ssec-ct{color:rgba(255,255,255,0.5)!important;}
+.slbl{color:rgba(255,255,255,0.45)!important;}
+.sval{color:#fff!important;}
+.btitle{color:#fff!important;}
+.ktitle{color:#fff!important;}
+.ksub{color:rgba(255,255,255,0.5)!important;}
+#topTitle{color:#fff!important;}
+#topSub{color:rgba(255,255,255,0.45)!important;}
+#aititle{color:#fff!important;}
+.spill{color:rgba(255,255,255,0.65)!important;}
+.achip{color:#fff!important;}
+.aclbl{color:rgba(255,255,255,0.45)!important;}
+.cfbtn{background:#fff!important;color:#000!important;}
+.cfbtn.sec{background:rgba(255,255,255,0.08)!important;color:#fff!important;}
+.ntab{color:rgba(255,255,255,0.4)!important;}
+.ntab.on{color:#fff!important;}
+#shareBtn{color:#fff!important;}
+#aisend{background:#fff!important;color:#000!important;}
+.ebtn.win{color:#2ecc71!important;}
+.ebtn.loss{color:#e74c3c!important;}
+.ebtn.rst{color:rgba(255,255,255,0.6)!important;}
+
+/* ── BIGGER TEXT ── */
+.bq{font-size:.76rem!important;}
+.btitle{font-size:1.12rem!important;}
+.bbody{font-size:.88rem!important;}
+.bans{font-size:.96rem!important;}
+.cn{font-size:.88rem!important;}
+.cs{font-size:.72rem!important;}
+.pn{font-size:.92rem!important;}
+.pd{font-size:.74rem!important;}
+.mn{font-size:.82rem!important;}
+.mh{font-size:.71rem!important;}
+.siname{font-size:.82rem!important;}
+.sidesc{font-size:.69rem!important;}
+.ssec-title{font-size:.82rem!important;}
+.covb{font-size:.86rem!important;}
+.rbtn{font-size:.8rem!important;}
+.sval{font-size:1.15rem!important;}
+.slbl{font-size:.66rem!important;}
+.aimsg{font-size:.88rem!important;}
+.cfbtn{font-size:.9rem!important;padding:15px!important;}
+.ntab{font-size:.66rem!important;}
+.ntab .ti{font-size:1.1rem!important;}
+#topTitle{font-size:1.05rem!important;}
+#topSub{font-size:.68rem!important;}
+#aititle{font-size:.96rem!important;}
+#aiinput{font-size:.88rem!important;}
+#aisend{font-size:.86rem!important;padding:12px 18px!important;}
+.srch{font-size:.84rem!important;}
+.kinput{font-size:.88rem!important;}
+.ksave{font-size:.9rem!important;}
+.ktitle{font-size:1.05rem!important;}
+.ksub{font-size:.78rem!important;}
+
+/* ── BACK BUTTON ── */
+.back-btn{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:10px 16px;color:#fff;font-size:.82rem;font-weight:600;cursor:pointer;font-family:‘Inter’,sans-serif;width:100%;margin-bottom:10px;-webkit-appearance:none;}
+.back-btn:active{background:rgba(255,255,255,.12);}
+
+/* ── RESET BUTTON ── */
+#resetBtn{background:rgba(231,76,60,.12)!important;border:1px solid rgba(231,76,60,.35)!important;color:#e74c3c!important;border-radius:8px;padding:9px 14px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:‘Inter’,sans-serif;white-space:nowrap;letter-spacing:.03em;}
+#resetBtn:active{background:rgba(231,76,60,.22)!important;}
+</style>
+
+</head>
+<body>
+<div id="app">
+  <div id="topBar">
+    <div>
+      <div id="topTitle">MT ADVISOR</div>
+      <div id="topSub">Team Setup</div>
+    </div>
+    <div style="display:flex;gap:7px;align-items:center;">
+      <button id="keyBtn" onclick="openKeyModal()" title="Set API Key" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:8px;padding:8px 11px;font-size:.75rem;cursor:pointer;font-family:Inter,sans-serif;">🔑</button>
+      <button id="resetBtn" onclick="resetRun()">↺ Reset</button>
+      <button id="shareBtn" onclick="openAI(true)">⚡ Share Run</button>
+    </div>
+  </div>
+  <div id="setupState"></div>
+  <div id="storeState"></div>
+  <div id="btmNav">
+    <button class="ntab on" id="n0" onclick="switchTab('setup')"><span class="ti">🏰</span>Team</button>
+    <button class="ntab" id="n1" onclick="switchTab('store')"><span class="ti">🏪</span>Store</button>
+    <button class="ntab" id="n2" onclick="openAI(false)"><span class="ti">🔥</span>Advisor</button>
+  </div>
+</div>
+
+<div id="aiOv">
+  <div id="aitop">
+    <div id="aititle">RUN ADVISOR</div>
+    <button id="aiclose" onclick="closeAI()">✕ Close</button>
+  </div>
+  <div id="aimsgs"></div>
+  <div id="endpanel">
+    <button class="ebtn win" onclick="endRun('win')">🏆 Win</button>
+    <button class="ebtn loss" onclick="endRun('loss')">💀 Defeat</button>
+    <button class="ebtn rst" onclick="resetRun()">↺ Reset</button>
+  </div>
+  <div id="airow">
+    <textarea id="aiinput" rows="1" placeholder="Ask anything about your run…" onkeydown="aiKD(event)"></textarea>
+    <button id="aisend" onclick="sendAI()">Send</button>
+  </div>
+</div>
+
+<div id="keyMod" class="h">
+  <div class="kbox">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div class="ktitle" style="margin-bottom:0">ANTHROPIC API KEY</div>
+      <button onclick="document.getElementById('keyMod').classList.add('h')" style="background:none;border:none;color:rgba(255,255,255,.45);font-size:1.1rem;cursor:pointer;padding:4px 8px;">✕</button>
+    </div>
+    <div class="ksub">Enter your Anthropic API key. Stored only on this device, never sent anywhere except directly to Anthropic.</div>
+    <input type="password" id="keyInput" class="kinput" placeholder="sk-ant-api03-…" autocomplete="off"/>
+    <button class="ksave" onclick="saveKey()">Save Key &amp; Continue</button>
+    <div style="margin-top:10px;font-size:.65rem;color:rgba(255,255,255,.35);text-align:center;">Get your key at console.anthropic.com</div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// GAME DATA
+// ══════════════════════════════════════════════════════
+
+// All clans — each champion has their actual starting card from the game
+const CLANS = {
+  Hellhorned: {
+    icon:'🔥', full:'Hellhorned', cls:'ch',
+    champions: [
+      { id:'hornbreaker', name:'Hornbreaker Prince', startingCard:'Torch', startingCardDesc:'Deal 5 damage to the front enemy.',
+        paths:[{id:'brawler',name:'Brawler',desc:'Rank III: Gains Multistrike 2.'},{id:'reaper',name:'Reaper',desc:'Rank III: Slay — Gain permanent ATK.'},{id:'wrathful',name:'Wrathful',desc:'Rank III: Gains Rage when damaged.'}]
+      },
+      { id:'shardtail', name:'Shardtail Queen', startingCard:"Queen's Impling", startingCardDesc:'Free Imp unit. Summon: triggers Shardtail Queen effects.',
+        paths:[{id:'imp-parade',name:'Imp Parade',desc:'Summon a free Imp each turn. Steady stream of chump blockers and Summon triggers.'},{id:'royalty',name:'Royalty',desc:'Rally: Gain ATK. Scales with every Imp you summon.'},{id:'imperialist',name:'Imperialist',desc:'Action: Sacrifice all Imps to deal AoE damage. Clears your own Imps for burst damage.'}]
+      }
+    ]
+  },
+  Awoken: {
+    icon:'🌿', full:'Awoken', cls:'ca',
+    champions: [
+      { id:'sentient', name:'The Sentient', startingCard:'Sting', startingCardDesc:'Deal 1 damage. Incant: +1 Magic Power permanently.',
+        paths:[{id:'explosive',name:'Explosive',desc:'Rank III: Large Spikes scaling.'},{id:'cultivating',name:'Cultivating',desc:'Rank III: Applies large Regen stacks.'},{id:'bristling',name:'Bristling',desc:'Rank III: High Spikes scaling.'}]
+      },
+      { id:'wyldenten', name:'Wyldenten', startingCard:'Vine Grasp', startingCardDesc:'Deal 3 damage. Move enemy to front.',
+        paths:[{id:'strangler',name:'Strangler',desc:'Strike: Apply Rooted.'},{id:'predator',name:'Predator',desc:'Rank III: Gains Multistrike 2.'},{id:'thornlord',name:'Thornlord',desc:'Incant: Gain Spikes 2.'}]
+      }
+    ]
+  },
+  Stygian: {
+    icon:'❄️', full:'Stygian Guard', cls:'csg',
+    champions: [
+      { id:'tethys', name:'Tethys Titansbane', startingCard:'Frozen Snare', startingCardDesc:'Apply Frostbite 5. Consume.',
+        paths:[{id:'chillwind',name:'Chillwind',desc:'Rank III: Applies large Frostbite each turn.'},{id:'handheld-totem',name:'Handheld Totem',desc:'Rank III: Incant — Gain ATK and HP.'},{id:'conduit',name:'Conduit',desc:'Rank III: Reduces spell cost.'}]
+      },
+      { id:'solgard', name:'Solgard the Martyr', startingCard:'Frozen Lance', startingCardDesc:'Apply Frostbite 5 to the front enemy.',
+        paths:[{id:'coldchannel',name:'Coldchannel',desc:'Apply Frostbite 3 on Slay.'},{id:'titanchannel',name:'Titanchannel',desc:'Incant: Gain Armor 10.'},{id:'direchannel',name:'Direchannel',desc:'Starts Encased — massive stats on release.'}]
+      }
+    ]
+  },
+  Umbra: {
+    icon:'🌑', full:'Umbra', cls:'cu',
+    champions: [
+      { id:'penumbra', name:'Penumbra', startingCard:'Devour', startingCardDesc:'Eat the front friendly Morsel. Gain its bonuses.',
+        paths:[{id:'architect',name:'Architect',desc:'Rank III: Increases floor capacity.'},{id:'monstrous',name:'Monstrous',desc:'Rank III: Massive ATK and HP scaling.'},{id:'glutton',name:'Glutton',desc:'Rank III: Gorge — Gain Lifesteal and stats.'}]
+      },
+      { id:'primordium', name:'Primordium', startingCard:'Plink', startingCardDesc:'Deal 1 damage twice. Slay: Add a Morsel to hand.',
+        paths:[{id:'aggressive',name:'Aggressive Edible',desc:'Eaten: Give ATK to eater.'},{id:'stalwart',name:'Stalwart Snack',desc:'Eaten: Give HP + Armor to eater.'},{id:'superfood',name:'Superfood',desc:'Eaten: Transfer all buffs to eater.'}]
+      }
+    ]
+  },
+  Melting: {
+    icon:'💀', full:'Melting Remnant', cls:'cm',
+    champions: [
+      { id:'rector', name:'Rector Flicker', startingCard:'Primitive Mold', startingCardDesc:'Reform a random unit.',
+        paths:[{id:'burn-bright',name:'Burn Bright',desc:'Rank III: Massive ATK scaling with high Burnout.'},{id:'accumulator',name:'Accumulator',desc:'Rank III: Gains stats when units Burn Out.'},{id:'dark-calling',name:'Dark Calling',desc:'Rank III: Enhances Reform.'}]
+      },
+      { id:'little-fade', name:'Little Fade', startingCard:'Dreg', startingCardDesc:'0 ember · Summon a 9/3 Waxer · Burnout 2.',
+        paths:[{id:'fire-light',name:'Fire Light',desc:'Extinguish: Gain permanent ATK.'},{id:'eternal-flame',name:'Eternal Flame',desc:'Endless · Gains ATK on every death.'},{id:'little-icarus',name:'Little Icarus',desc:'Slay: Gain permanent ATK.'}]
+      }
+    ]
+  },
+  Wurmkin: {
+    icon:'🐛', full:'Wurmkin', cls:'cw',
+    champions: [
+      { id:'spine-chief', name:'Spine Chief', startingCard:'Wurm Surge', startingCardDesc:'Add 2 Charged Echoes. Deal damage equal to Echo count.',
+        paths:[{id:'decayer',name:'Decayer',desc:'Rank III: Applies large Reap stacks.'},{id:'corrupter',name:'Corrupter',desc:'Rank III: Enhances Echo effects.'},{id:'infector',name:'Infector',desc:'Rank III: Inspire triggers apply bonuses.'}]
+      },
+      { id:'echowright', name:'Echowright', startingCard:'Echo Break', startingCardDesc:'Deal 1 damage per Echo on this floor.',
+        paths:[{id:'marshlord',name:'Marshlord',desc:'Summon an Egg unit each turn.'},{id:'repeater',name:'Repeater',desc:'Incant: Repeat the last spell played.'},{id:'shellsmith',name:'Shellsmith',desc:'Inspire: Apply Armor to friendly units.'}]
+      }
+    ]
+  }
+};
+
+const CLAN_KEYS = Object.keys(CLANS);
+
+// ══ MUTATORS ══
+const MUTATORS=[
+{id:'burn-bright-m',name:'Burn Bright',hint:'+2 Ember per turn',cat:'Economy'},
+{id:'cheap-trick',name:'Cheap Trick',hint:'Spells cost -1 Ember',cat:'Economy'},
+{id:'frontloaded',name:'Frontloaded',hint:'-3 Ember/turn; gain 20 at battle start',cat:'Economy'},
+{id:'mansion',name:'Mansion',hint:'+2 gold per floor',cat:'Economy'},
+{id:'moneybags',name:'Moneybags',hint:'Double gold earned',cat:'Economy'},
+{id:'tithe',name:'Tithe',hint:'Halve gold earned',cat:'Economy'},
+{id:'bleeding-cash',name:'Bleeding Cash',hint:'Lose 1 gold when a friendly unit takes damage',cat:'Economy'},
+{id:'buying-power',name:'Buying Power',hint:'Merchants offer card duplication',cat:'Economy'},
+{id:'roi',name:'Return on Investment',hint:'Extra Collector in Collector battles',cat:'Economy'},
+{id:'at-your-service',name:'At Your Service',hint:'Start with 2 extra Train Stewards + Advanced Prototype',cat:'Economy'},
+{id:'come-prepared',name:'Come Prepared',hint:'Add 12 random cards to starting deck',cat:'Deck'},
+{id:'heavy',name:'Heavy',hint:'Add 5 Deadweights to starting deck',cat:'Deck'},
+{id:'junked-up',name:'Junked Up',hint:'Add 8 Calcified Ember to starting deck',cat:'Deck'},
+{id:'no-fluff',name:'No Fluff',hint:'All cards have 1 fewer upgrade slot',cat:'Deck'},
+{id:'small-hands',name:'Small Hands',hint:'-2 cards per turn',cat:'Deck'},
+{id:'two-for-one',name:'Two for One',hint:'Draft a card, gain a second copy',cat:'Deck'},
+{id:'upgraded-drafts',name:'Upgraded Drafts',hint:'Reward cards come with a random upgrade',cat:'Deck'},
+{id:'yeetpocalypse',name:'Yeetpocalypse',hint:'Purge a card after every battle',cat:'Deck'},
+{id:'zoom-enhance',name:'Zoom, Enhance',hint:'All cards have 1 extra upgrade slot',cat:'Deck'},
+{id:'magic-hand',name:'Magic Hand',hint:'Cards not discarded at end of turn',cat:'Deck'},
+{id:'big-chungus',name:'Big Chungus',hint:'All friendly units get +1 to all stats',cat:'Units'},
+{id:'brawl',name:'Brawl',hint:'+5 ATK +10 HP all units; Pyre +10 ATK',cat:'Units'},
+{id:'fast-draw',name:'Fast Draw',hint:'Friendly units get Quick',cat:'Units'},
+{id:'gravity',name:'Gravity',hint:'Friendly units Descend at end of turn',cat:'Units'},
+{id:'highly-reactive',name:'Highly Reactive',hint:'Triggered abilities trigger an extra time',cat:'Units'},
+{id:'hivemind',name:'Hivemind',hint:'Friendly units count as all subtypes',cat:'Units'},
+{id:'hollow',name:'Hollow',hint:'Friendly units get Heartless',cat:'Units'},
+{id:'never-say-die',name:'Never Say Die',hint:'Non-Morsel friendly units get Endless',cat:'Units'},
+{id:'puny-things',name:'Puny Things',hint:'Friendly units start at 1 health',cat:'Units'},
+{id:'seeing-double',name:'Seeing Double',hint:'First unit summoned each turn is copied',cat:'Units'},
+{id:'strike-hard',name:'Strike Hard',hint:'All units get Multistrike 1',cat:'Units'},
+{id:'vampiric-touch',name:'Vampiric Touch',hint:'All units enter with Lifesteal 3',cat:'Units'},
+{id:'extra-pyre',name:'Extra Pyre',hint:'Pyre gets +80 health',cat:'Survival'},
+{id:'final-shard',name:'Final Shard',hint:'Battle start: Pyre gets Fragile + Damage Shield 2',cat:'Survival'},
+{id:'protect-pyre',name:'Protect the Pyre',hint:'Start with Boon of the Blacksmith, Precious Plating, Pyrewall',cat:'Survival'},
+{id:'wand-cure',name:'Wand of Cure Light Wounds',hint:'Restore 5 HP to all units after combat',cat:'Survival'},
+{id:'multi-pyre',name:'Multi-Pyre',hint:'Pyre gets Multistrike 1',cat:'Survival'},
+{id:'arcane-allergy',name:'Arcane Allergy',hint:'Enemy units enter with Spell Weakness 1',cat:'Enemy'},
+{id:'levity',name:'Levity',hint:'Enemy units get Haste',cat:'Enemy'},
+{id:'ninja-training',name:'Ninja Training',hint:'Minor bosses enter with Stealth 5',cat:'Enemy'},
+{id:'pain-train',name:'Pain Train',hint:'Enemy units enter with Spikes 1',cat:'Enemy'},
+{id:'shields-up',name:'Shields Up',hint:'Enemy units enter with Damage Shield',cat:'Enemy'},
+{id:'tissue-paper',name:'Tissue Paper',hint:'Non-boss enemies in Pyre Room get Fragile',cat:'Enemy'},
+{id:'duality',name:'Duality',hint:'Double stacks of all status effects',cat:'Enemy'},
+{id:'acid-rain',name:'Acid Rain',hint:'Deal 2 damage to all units after combat',cat:'Enemy'},
+{id:'new-challenger',name:'A New Challenger',hint:'Champion replaced by one outside primary/allied clan',cat:'Champion'},
+{id:'simple-plan',name:'A Simple Plan',hint:'Non-Champion units cost +2 Ember; start with Sketches of Salvation',cat:'Champion'},
+{id:'dantes-comedy',name:"Dante's Comedy",hint:"Start with Dante the Deceptive + 3 Dante's Candle",cat:'Champion'},
+{id:'fallen-champ',name:'Fallen Champion',hint:'Champion removed from starting deck',cat:'Champion'},
+{id:'luxury-limbo',name:'Luxury in Limbo',hint:'Additional unit banners in Limbo',cat:'Champion'},
+{id:'sacrificial',name:'Sacrificial',hint:'First friendly unit summoned each turn gets Fragile',cat:'Status'},
+{id:'starry-suffering',name:'Starry Suffering',hint:'Friendly units enter with Dazed 2',cat:'Status'},
+{id:'moth-magic',name:'Moth Magic',hint:'When a damage spell hits a unit, Ascend it',cat:'Status'},
+{id:'musical-chairs',name:'Musical Chairs',hint:'Unit positions shuffled after combat',cat:'Status'},
+{id:'permadeath',name:'Permadeath',hint:'Non-Champion units that die are purged from deck',cat:'Status'},
+{id:'hashtag-blessed',name:'Hashtag Blessed',hint:'Gain random artifact after every battle',cat:'Meta'},
+{id:'one-track-mind',name:'One Track Mind',hint:'Map path chosen automatically',cat:'Meta'},
+{id:'math-challenge',name:'The Math Challenge',hint:'Room combat previews disabled',cat:'Meta'},
+{id:'broken-valve',name:'Broken Valve',hint:'Start with Volatile Gauge',cat:'Meta'},
+{id:'volatile-spells',name:'Volatile Spells',hint:'Spell targets chosen randomly',cat:'Meta'},
+{id:'googly-eyes',name:'Googly Eyes',hint:'All units have googly eyes in battle',cat:'Misc'},
+];
+
+// ══ ARTIFACT_DB ══
+const ARTIFACT_DB = [
+  {id:'advanced-prototype',name:'Advanced Prototype',clan:'Clanless',type:'Scaling',source:"Herzal's Hoard",desc:'Steward unit cards get +5 ATK, +5 HP, Damage Shield 2, and Multistrike 1.'},
+  {id:'boon-of-the-blacksmith',name:'Boon of the Blacksmith',clan:'Clanless',type:'Upgrade',source:"Herzal's Hoard",desc:'Your Pyre gets +15 ATK.'},
+  {id:'cleansing-water',name:'Cleansing Water',clan:'Clanless',type:'Utility',source:"Herzal's Hoard",desc:'50% chance to remove all Buff effects on an enemy unit when it enters your train.'},
+  {id:'concussive-coals',name:'Concussive Coals',clan:'Clanless',type:'Utility',source:"Herzal's Hoard",desc:'50% chance to apply Dazed when an enemy unit enters your train.'},
+  {id:'forever-flame',name:'Forever Flame',clan:'Clanless',type:'Ember',source:"Herzal's Hoard",desc:'Units cost -2 Ember.'},
+  {id:'golden-vault',name:'Golden Vault',clan:'Clanless',type:'Economy',source:"Herzal's Hoard",desc:'As long as you have at least 25 Gold, lose 25 Gold instead of taking Pyre damage.'},
+  {id:'guild-marker',name:'Guild Marker',clan:'Clanless',type:'Economy',source:"Herzal's Hoard",desc:'Merchant costs are reduced by 25%.'},
+  {id:'hammered-chestplates',name:'Hammered Chestplates',clan:'Clanless',type:'Defense',source:"Herzal's Hoard",desc:'Friendly units get +5 HP.'},
+  {id:'hells-banners',name:"Hell's Banners",clan:'Clanless',type:'Ember',source:"Herzal's Hoard",desc:'When you summon the second unit during a turn, gain 3 Ember.'},
+  {id:'improved-firebox',name:'Improved Firebox',clan:'Clanless',type:'Ember',source:"Herzal's Hoard",desc:'Gain 7 Ember on the first turn of battle.'},
+  {id:'iron-dropcage',name:'Iron Dropcage',clan:'Clanless',type:'Utility',source:"Herzal's Hoard",desc:'Whenever you play a spell that Ascends or Descends an enemy unit, also apply Dazed 2.'},
+  {id:'jackstrips',name:'Jackstrips',clan:'Clanless',type:'Utility',source:"Herzal's Hoard",desc:'Deal 2 damage whenever an enemy unit moves between floors.'},
+  {id:'lights-gift',name:"Light's Gift",clan:'Clanless',type:'Utility',source:"Herzal's Hoard",desc:'Apply Dazed to enemy units when they enter the floor below the Pyre Room.'},
+  {id:'lightstone-casing',name:'Lightstone Casing',clan:'Clanless',type:'Upgrade',source:"Herzal's Hoard",desc:'Spells gain an extra upgrade slot.'},
+  {id:'precious-plating',name:'Precious Plating',clan:'Clanless',type:'Defense',source:"Herzal's Hoard",desc:'Your Pyre gets +40 Pyre Health.'},
+  {id:'pyrestone-housing',name:'Pyrestone Housing',clan:'Clanless',type:'Upgrade',source:"Herzal's Hoard",desc:'Units gain an extra upgrade slot.'},
+  {id:'pyrewall',name:'Pyrewall',clan:'Clanless',type:'Defense',source:"Herzal's Hoard",desc:'Your Pyre starts each battle with Armor 15.'},
+  {id:'refracting-lenses',name:'Refracting Lenses',clan:'Clanless',type:'Regen',source:"Herzal's Hoard",desc:'When a card with Consume is played, restore 5 Pyre health.'},
+  {id:'sketches-of-salvation',name:'Sketches of Salvation',clan:'Clanless',type:'Summon',source:"Herzal's Hoard",desc:'At the start of battle, summon 4 random units from your deck onto the middle floor.'},
+  {id:'split-anvil',name:'Split Anvil',clan:'Clanless',type:'Ember',source:"Herzal's Hoard",desc:'When you play a spell, spells in hand that cost less are reduced to 0 Ember for the turn.'},
+  {id:'tempered-talisman',name:'Tempered Talisman',clan:'Clanless',type:'Scaling',source:"Herzal's Hoard",desc:'+3 Magic Power.'},
+  {id:'the-first-hellpact',name:'The First Hellpact',clan:'Clanless',type:'Scaling',source:"Herzal's Hoard",desc:'X Cost cards get +3 to their X value when played.'},
+  {id:'traitors-quill',name:"Traitor's Quill",clan:'Clanless',type:'Scaling',source:"Herzal's Hoard",desc:'When a card with Consume is played, deal 30 damage to the front enemy unit.'},
+  {id:'vapor-funnel',name:'Vapor Funnel',clan:'Clanless',type:'Utility',source:"Herzal's Hoard",desc:'Apply Dazed to enemy units when they enter the Pyre Room. Your Pyre gets -5 ATK.'},
+  {id:'volatile-gauge',name:'Volatile Gauge',clan:'Clanless',type:'Draw',source:"Herzal's Hoard",desc:'When you draw any non-champion card, its cost is randomized between 1 and 3 Ember. Draw +3 each turn.'},
+  {id:'winged-indulgence',name:'Winged Indulgence',clan:'Clanless',type:'Defense',source:"Herzal's Hoard",desc:'Enemies get -1 ATK.'},
+  {id:'winged-steel',name:'Winged Steel',clan:'Clanless',type:'Draw',source:"Herzal's Hoard",desc:'When you play your third card of the turn, draw 1.'},
+  {id:'worn-grindstone',name:'Worn Grindstone',clan:'Clanless',type:'Scaling',source:"Herzal's Hoard",desc:'Friendly units get +5 ATK.'},
+  // Clan-specific Herzal
+  {id:'collection-of-tails',name:'Collection of Tails',clan:'Hellhorned',type:'Scaling',source:"Herzal's Hoard",desc:'Rage does not decay.'},
+  {id:'consumed-crown',name:'Consumed Crown',clan:'Hellhorned',type:'Scaling',source:"Herzal's Hoard",desc:'Friendly units gain +2 ATK on Slay.'},
+  {id:'grrrgs-goad',name:"Grrrg's Goad",clan:'Hellhorned',type:'Scaling',source:"Herzal's Hoard",desc:'Demon units get Multistrike 1.'},
+  {id:'imp-cicle',name:'Imp-cicle',clan:'Hellhorned',type:'Summon',source:"Herzal's Hoard",desc:"At the start of your turn, add a random Imp unit to your hand."},
+  {id:'queens-tail',name:"Queen's Tail",clan:'Hellhorned',type:'Ember',source:"Herzal's Hoard",desc:'When you summon your first Imp each turn, gain +1 Ember and draw 1.'},
+  {id:'railhammer',name:'Railhammer',clan:'Hellhorned',type:'Defense',source:"Herzal's Hoard",desc:'Grant +4 stacks of Armor each time it is applied to friendly units.'},
+  {id:'resonant-shard',name:'Resonant Shard',clan:'Hellhorned',type:'Scaling',source:"Herzal's Hoard",desc:'Rage adds an additional +1 ATK per stack.'},
+  {id:'scorched-steel',name:'Scorched Steel',clan:'Hellhorned',type:'Defense',source:"Herzal's Hoard",desc:'Friendly units enter with Armor 5.'},
+  {id:'scorching-restraints',name:'Scorching Restraints',clan:'Hellhorned',type:'Scaling',source:"Herzal's Hoard",desc:'Friendly units enter with Rage 3.'},
+  {id:'the-unbroken-horn',name:'The Unbroken Horn',clan:'Hellhorned',type:'Ember',source:"Herzal's Hoard",desc:'Conserve Ember between turns.'},
+  {id:'channelheart',name:'Channelheart',clan:'Awoken',type:'Scaling',source:"Herzal's Hoard",desc:'Sting spells get +20 Magic Power.'},
+  {id:'cursed-vines',name:'Cursed Vines',clan:'Awoken',type:'Utility',source:"Herzal's Hoard",desc:'At start of turn, add a Vine Grasp spell with Purge to your hand.'},
+  {id:'emblem-of-the-exiles',name:'Emblem of the Exiles',clan:'Awoken',type:'Scaling',source:"Herzal's Hoard",desc:'At the start of turn, the front friendly unit on each floor gains +5 HP.'},
+  {id:'gnarled-root',name:'Gnarled Root',clan:'Awoken',type:'Scaling',source:"Herzal's Hoard",desc:'Friendly units get +1 ATK per stack of Spikes.'},
+  {id:'petrified-crucible',name:'Petrified Crucible',clan:'Awoken',type:'Scaling',source:"Herzal's Hoard",desc:'Spikes deal +1 damage per stack.'},
+  {id:'priorys-cloak',name:"Priory's Cloak",clan:'Awoken',type:'Scaling',source:"Herzal's Hoard",desc:'When a friendly unit is healed, deal damage to the front enemy unit equal to the amount healed.'},
+  {id:'the-bloating-fungus',name:'The Bloating Fungus',clan:'Awoken',type:'Scaling',source:"Herzal's Hoard",desc:'Regen restores +1 health per stack.'},
+  {id:'thornfruit',name:'Thornfruit',clan:'Awoken',type:'Utility',source:"Herzal's Hoard",desc:'At the start of your turn, add a Sting spell to your hand.'},
+  {id:'a-forgotten-name',name:'A Forgotten Name',clan:'Stygian Guard',type:'Scaling',source:"Herzal's Hoard",desc:'When you play your third spell of the turn, all cards gain +1 Magic Power for the rest of this battle.'},
+  {id:'cuttlebeard',name:'Cuttlebeard',clan:'Stygian Guard',type:'Scaling',source:"Herzal's Hoard",desc:'Grant +2 stacks of Frostbite each time it is applied. Frostbite does not decay.'},
+  {id:'founding-seal',name:'Founding Seal',clan:'Stygian Guard',type:'Scaling',source:"Herzal's Hoard",desc:'Incant abilities trigger an additional time.'},
+  {id:'kinstone-totem',name:'Kinstone Totem',clan:'Stygian Guard',type:'Ember',source:"Herzal's Hoard",desc:'When a card is discarded before the end of your turn, gain 1 Ember.'},
+  {id:'rules-of-containment',name:'Rules of Containment',clan:'Stygian Guard',type:'Utility',source:"Herzal's Hoard",desc:'Enemy units enter with Frostbite 2.'},
+  {id:'token-of-a-traitor',name:'Token of a Traitor',clan:'Stygian Guard',type:'Scaling',source:"Herzal's Hoard",desc:'Playing a spell deals 2 damage to a random enemy unit on that floor.'},
+  {id:'abandoned-antumbra',name:'Abandoned Antumbra',clan:'Umbra',type:'Summon',source:"Herzal's Hoard",desc:'At start of turn, add a common or uncommon Morsel unit to hand.'},
+  {id:'chain-of-gems',name:'Chain of Gems',clan:'Umbra',type:'Defense',source:"Herzal's Hoard",desc:'Apply Damage Shield 2 to the first friendly unit summoned each turn.'},
+  {id:'fossilized-fangs',name:'Fossilized Fangs',clan:'Umbra',type:'Scaling',source:"Herzal's Hoard",desc:'Gorge abilities trigger an additional time.'},
+  {id:'mask-of-penumbra',name:'Mask of Penumbra',clan:'Umbra',type:'Draw',source:"Herzal's Hoard",desc:'When you summon your first Morsel unit each turn, draw 1.'},
+  {id:'mine-jacks',name:'Mine Jacks',clan:'Umbra',type:'Utility',source:"Herzal's Hoard",desc:'+2 Capacity on the middle floor.'},
+  {id:'refined-void',name:'Refined Void',clan:'Umbra',type:'Scaling',source:"Herzal's Hoard",desc:'Friendly units enter with Lifesteal 2.'},
+  {id:'shadelamp',name:'Shadelamp',clan:'Umbra',type:'Summon',source:"Herzal's Hoard",desc:'The first time each turn an enemy unit dies, add 2 Morsel units to hand.'},
+  {id:'teeth-of-gold',name:'Teeth of Gold',clan:'Umbra',type:'Scaling',source:"Herzal's Hoard",desc:'Deal 3 damage to the rear enemy unit when a Morsel unit is Eaten.'},
+  {id:'combustible-wax',name:'Combustible Wax',clan:'Melting Remnant',type:'Scaling',source:"Herzal's Hoard",desc:'Grant +3 stacks of Burnout each time it is applied.'},
+  {id:'encased-ember',name:'Encased Ember',clan:'Melting Remnant',type:'Ember',source:"Herzal's Hoard",desc:'Gain 5 Ember when a Tomb unit dies.'},
+  {id:'exploding-candle',name:'Exploding Candle',clan:'Melting Remnant',type:'Scaling',source:"Herzal's Hoard",desc:'Deal 5 damage to enemy units when a Burnout unit dies.'},
+  {id:'fades-first-blade',name:"Fade's First Blade",clan:'Melting Remnant',type:'Scaling',source:"Herzal's Hoard",desc:'Friendly units gain Rage 3 whenever they lose a stack of Burnout.'},
+  {id:'flickers-liquor',name:"Flicker's Liquor",clan:'Melting Remnant',type:'Ember',source:"Herzal's Hoard",desc:'When you play a unit, a random card in hand is reduced to 0 Ember until played or discarded.'},
+  {id:'memorial-fund',name:'Memorial Fund',clan:'Melting Remnant',type:'Economy',source:"Herzal's Hoard",desc:'Gain 5 Gold when a friendly unit dies.'},
+  {id:'mold-braces',name:'Mold Braces',clan:'Melting Remnant',type:'Defense',source:"Herzal's Hoard",desc:"Friendly units gain 'Extinguish: Apply Armor 5 to the front friendly unit'."},
+  {id:'resin-block',name:'Resin Block',clan:'Melting Remnant',type:'Scaling',source:"Herzal's Hoard",desc:'When a friendly unit dies, apply +10 ATK to that unit.'},
+  {id:'votive-key',name:'Votive Key',clan:'Melting Remnant',type:'Utility',source:"Herzal's Hoard",desc:'Apply Endless to the first friendly unit summoned each turn.'},
+  {id:'waxer-snuffer',name:'Waxer Snuffer',clan:'Melting Remnant',type:'Scaling',source:"Herzal's Hoard",desc:'Extinguish abilities trigger an additional time.'},
+  {id:'wurmtooth',name:'Wurmtooth',clan:'Wurmkin',type:'Deck',source:"Herzal's Hoard",desc:'Clan starter cards are Infused. One card in each draft pack will be Infused.'},
+  {id:'base-charge',name:'Base Charge',clan:'Wurmkin',type:'Scaling',source:"Herzal's Hoard",desc:'At the start of battle, add 2 Echo to each floor.'},
+  {id:'carving-corusca',name:'Carving Corusca',clan:'Wurmkin',type:'Ember',source:"Herzal's Hoard",desc:'When a card with Extract is played, gain 1 Ember and 1 Echo.'},
+  {id:'decayed-decoy',name:'Decayed Decoy',clan:'Wurmkin',type:'Scaling',source:"Herzal's Hoard",desc:'Grant +1 stack of Reap each time it is applied.'},
+  {id:'mind-hoard',name:'Mind Hoard',clan:'Wurmkin',type:'Utility',source:"Herzal's Hoard",desc:'Increase Echo Slot by 1 on each floor.'},
+  // Trinkets
+  {id:'forever-flame-t',name:'Forever Flame',clan:'Clanless',type:'Ember',source:'Merchant of Trinkets',desc:'Units cost -2 Ember.'},
+  {id:'pyrestone-housing-t',name:'Pyrestone Housing',clan:'Clanless',type:'Upgrade',source:'Merchant of Trinkets',desc:'Units gain an extra upgrade slot.'},
+  {id:'lightstone-casing-t',name:'Lightstone Casing',clan:'Clanless',type:'Upgrade',source:'Merchant of Trinkets',desc:'Spells gain an extra upgrade slot.'},
+  {id:'hammered-chestplates-t',name:'Hammered Chestplates',clan:'Clanless',type:'Defense',source:'Merchant of Trinkets',desc:'Friendly units get +5 HP.'},
+  {id:'worn-grindstone-t',name:'Worn Grindstone',clan:'Clanless',type:'Scaling',source:'Merchant of Trinkets',desc:'Friendly units get +5 ATK.'},
+  {id:'tempered-talisman-t',name:'Tempered Talisman',clan:'Clanless',type:'Scaling',source:'Merchant of Trinkets',desc:'+3 Magic Power.'},
+  // Boss rewards
+  {id:'herzals-compound',name:"Herzal's Compound",clan:'Clanless',type:'Major Enhancement',source:'Boss Reward (Ring 3)',desc:'Draw +1 each turn. Your Pyre gets +10 ATK and +30 Pyre Health.'},
+  {id:'fels-remorse',name:"Fel's Remorse",clan:'Clanless',type:'Major Enhancement',source:'Boss Reward (Ring 6)',desc:'+1 Ember per turn. Your Pyre gets +10 ATK and +30 Pyre Health.'},
+  {id:'light-of-seraph',name:'Light of Seraph',clan:'Clanless',type:'Major Enhancement',source:'Boss Reward (Ring 8)',desc:'+1 Capacity on each floor. Your Pyre gets +10 ATK and +30 Pyre Health.'},
+];
+
+// ══ UNIT_UPGRADES ══
+const UNIT_UPGRADES = [
+  {name:'Strengthstone', desc:'+10 ATK', clan:'Any'},
+  {name:'Heartstone',    desc:'+25 HP',  clan:'Any'},
+  {name:'Battlestone',   desc:'+5 ATK, +10 HP', clan:'Any'},
+  {name:'Furystone',     desc:'Rage 7',  clan:'Hellhorned'},
+  {name:'Thornstone',    desc:'+10 HP and Spikes 3', clan:'Awoken'},
+  {name:'Runestone',     desc:'Incant: Gain Armor 2', clan:'Stygian Guard'},
+  {name:'Shieldstone',   desc:'Damage Shield 3', clan:'Umbra'},
+  {name:'Wickstone',     desc:'Burnout 1, +5 ATK, +5 HP', clan:'Melting Remnant'},
+  {name:'Echostone',     desc:'+3 ATK per Echo', clan:'Wurmkin'},
+  {name:'Largestone',    desc:'+1 Capacity, +15 ATK, +40 HP', clan:'Any'},
+  {name:'Frenzystone',   desc:'Gain Multistrike 1', clan:'Any'},
+  {name:'Immortalstone', desc:'Gain Endless', clan:'Any'},
+  {name:'Speedstone',    desc:'Gain Quick', clan:'Any'},
+];
+
+// ══ SPELL_UPGRADES ══
+const SPELL_UPGRADES = [
+  {name:'Emberstone',    desc:'-1 Ember cost',              source:'Merchant of Magic'},
+  {name:'Powerstone',    desc:'+10 Magic Power',            source:'Merchant of Magic'},
+  {name:'Surgestone',    desc:'+20 Magic Power, Consume',   source:'Merchant of Magic'},
+  {name:'Eternalstone',  desc:'Remove Consume, +1 Ember',   source:'Merchant of Magic'},
+  {name:'Freezestone',   desc:'Permafrost',                 source:'Merchant of Magic'},
+  {name:'Keepstone',     desc:'Holdover',                   source:'Merchant of Magic'},
+  {name:'Stackstone',    desc:'Doublestack, +1 Ember',      source:'Merchant of Magic'},
+  {name:'Masterstone',   desc:'+10 Magic Power (no Consume)',source:'Divine Temple'},
+  {name:'Piercingstone', desc:'Gain Piercing',              source:'Divine Temple'},
+  {name:'Attunedstone',  desc:'Gain Attuned',               source:'Divine Temple'},
+  {name:'Holdoverstone', desc:'Gain Holdover',              source:'Divine Temple'},
+];
+
+// ══ BOSS_DATA ══
+const BOSS_DATA = [
+  {id:'daedalus',name:'Daedalus, the Professor',ring:3,
+   mechanic:'Places a Constructed Explosive on a random floor every turn. Explodes for 10 damage to frontmost unit on that floor if not destroyed.',
+   tips:'Destroy Explosive Sigil with any damaging spell. Double Barrel = 2 explosives/turn. Plating Seal gives explosives Damage Shield — need 2 hits. Prioritize removal spells early.',
+   reward:"Herzal's Compound: Draw +1/turn. Pyre +10 ATK, +30 HP."},
+  {id:'fel',name:'Fel, Wings of Light',ring:6,
+   mechanic:'Protected by high-HP Alabaster Guardians. Has scripted abilities based on variant (Wrath/Scouring/Shining Crest).',
+   tips:'Wrath Crest: Guardians gain Rage and Multistrike — burst them fast. Scouring Crest: Inserts Scourge cards — play them. Shining Crest: Guardians get buffs. Ascend/Descend effects bypass Guardians.',
+   reward:"Fel's Remorse: +1 Ember/turn. Pyre +10 ATK, +30 HP."},
+  {id:'seraph',name:'Seraph',ring:8,
+   mechanic:'Spawns 1 Lightwings on a random floor every round. Four variants with unique battlefield effects.',
+   tips:'Managing Lightwings spam is key. Sweep units or AoE spells. Check variant before building strategy.',
+   reward:'Light of Seraph: +1 Capacity/floor. Pyre +10 ATK, +30 HP.'},
+];
+
+// ══ RING_MAP ══
+const RING_MAP = [
+  {ring:1,name:'Ring 1 — The Frozen Heart',notes:'No branching path. First Herzal\'s Hoard and Dark Forge champion upgrade available.'},
+  {ring:2,name:'Ring 2',notes:'First merchant ring. Merchant of Steel one side, Merchant of Magic the other. Unit Banners available.'},
+  {ring:3,name:'Ring 3 — Bogwurm\'s Remains',notes:'BOSS: Daedalus. Concealed Caverns available. Choose path before seeing events.'},
+  {ring:4,name:'Ring 4',notes:'Dark Forge guaranteed center. Good champion upgrade ring. Pyre Remains available.'},
+  {ring:5,name:'Ring 5',notes:'Concealed Caverns and Unstable Vortex. Merchant of Trinkets can appear (rare here).'},
+  {ring:6,name:'Ring 6 — The Wildwood',notes:'BOSS: Fel, Wings of Light. One merchant guaranteed. Concealed Caverns available.'},
+  {ring:7,name:'Ring 7 — Scorched Plains',notes:'Dark Forge center. Merchant of Trinkets can appear. High chance of good events.'},
+  {ring:8,name:'Ring 8 — The Crucible',notes:'FINAL BOSS: Seraph. Merchant of Trinkets always available (center). Steel and Magic both here.'},
+  {ring:9,name:'Ring 9 (DLC)',notes:'DLC only. The Last Divinity. Requires 100+ Pact Shards and defeating Seraph first.'},
+];
+
+// ══════════════════════════════════════════════════════
+// RUN STATE
+// ══════════════════════════════════════════════════════
+const RUN = {
+  primaryClanKey: null,
+  primaryChampId: null,
+  primaryChampName: null,
+  primaryPathId: null,
+  primaryPathName: null,
+  alliedClanKey: null,
+  alliedChampId: null,
+  alliedChampName: null,
+  alliedVariantId: null,
+  alliedVariantName: null,
+  covenant: 0,
+  mutators: new Set(),
+  ring: 1,
+  pyreHP: 200,
+  gold: 0,
+  acquired: {herzal:[],divine:[],trinkets:[],steel:[],magic:[],boss:[],purged:[]},
+  aiHistory: [],
+  done: false
+};
+
+// ══════════════════════════════════════════════════════
+// API KEY
+// ══════════════════════════════════════════════════════
+const getKey = () => localStorage.getItem('mt_apikey_v2') || '';
+function openKeyModal() {
+  const existing = getKey();
+  if (existing) document.getElementById('keyInput').value = existing;
+  document.getElementById('keyMod').classList.remove('h');
+  setTimeout(() => document.getElementById('keyInput').focus(), 100);
+}
+function saveKey() {
+  const v = document.getElementById('keyInput').value.trim();
+  if (!v) { alert('Please enter your Anthropic API key.'); return; }
+  localStorage.setItem('mt_apikey_v2', v);
+  document.getElementById('keyMod').classList.add('h');
+  const btn = document.getElementById('keyBtn');
+  if (btn) { btn.textContent = '🔑✓'; btn.style.borderColor = 'rgba(39,174,96,.5)'; }
+}
+function checkKey() {
+  if (!getKey()) {
+    document.getElementById('keyMod').classList.remove('h');
+  } else {
+    const btn = document.getElementById('keyBtn');
+    if (btn) { btn.textContent = '🔑✓'; btn.style.borderColor = 'rgba(39,174,96,.5)'; }
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// TAB
+// ══════════════════════════════════════════════════════
+let curTab = 'setup';
+function switchTab(t) {
+  curTab = t;
+  document.getElementById('setupState').style.display = t === 'setup' ? 'flex' : 'none';
+  document.getElementById('storeState').style.display = t === 'store' ? 'block' : 'none';
+  ['n0','n1','n2'].forEach((id, i) =>
+    document.getElementById(id).classList.toggle('on',
+      (t==='setup'&&i===0)||(t==='store'&&i===1))
+  );
+  document.getElementById('topSub').textContent = t === 'setup' ? 'Team Setup' : 'Item Tracker';
+  if (t === 'store') renderStore();
+}
+
+// ══════════════════════════════════════════════════════
+// BUBBLE HELPERS
+// ══════════════════════════════════════════════════════
+const SS = () => document.getElementById('setupState');
+function addBubble(html) {
+  const d = document.createElement('div');
+  d.className = 'bbl';
+  d.innerHTML = html;
+  SS().appendChild(d);
+  setTimeout(() => SS().scrollTop = SS().scrollHeight, 60);
+  return d;
+}
+function lockBubble(bbl) {
+  bbl.querySelectorAll('.cbtn,.pbtn,.covb,.mbtn,.cfbtn,.rbtn,.spm,.back-btn').forEach(b => {
+    b.style.pointerEvents = 'none';
+    if (!b.classList.contains('sel') && !b.classList.contains('back-btn')) b.style.opacity = '0.25';
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// STEP STACK FOR BACK NAVIGATION
+// ══════════════════════════════════════════════════════
+// Each entry: { bubble, undoFn }
+const stepStack = [];
+
+function pushStep(bubble, undoFn) {
+  stepStack.push({ bubble, undoFn });
+}
+
+function goBack() {
+  if (stepStack.length === 0) return;
+  const entry = stepStack.pop();
+  // Remove all bubbles added after this one
+  const allBubbles = Array.from(SS().querySelectorAll('.bbl'));
+  const idx = allBubbles.indexOf(entry.bubble);
+  allBubbles.slice(idx + 1).forEach(b => b.remove());
+  // Restore this bubble's interactivity
+  entry.bubble.querySelectorAll('.cbtn,.pbtn,.covb,.mbtn,.cfbtn,.rbtn,.spm').forEach(b => {
+    b.style.pointerEvents = '';
+    b.style.opacity = '';
+  });
+  // Run undo
+  if (entry.undoFn) entry.undoFn();
+  SS().scrollTop = SS().scrollHeight;
+}
+
+// ══════════════════════════════════════════════════════
+// SETUP FLOW
+// ══════════════════════════════════════════════════════
+
+function startFlow() {
+  SS().innerHTML = '';
+  stepStack.length = 0;
+  askPrimaryClan();
+}
+
+// STEP 1 — Primary clan
+function askPrimaryClan() {
+  const b = addBubble(`
+    <div class="bq">Step 1 of 9 — Primary Clan</div>
+    <div class="btitle">Which is your primary clan?</div>
+    <div class="bbody">Your core engine for the run.</div>
+    <div class="bgrid g2">${CLAN_KEYS.map(k => {
+      const c = CLANS[k];
+      return `<button class="cbtn ${c.cls}" onclick="pickPrimaryClan('${k}')">
+        <span class="ci">${c.icon}</span>
+        <span class="cn">${c.full}</span>
+        <span class="cs">${c.champions.map(ch=>ch.name).join(' / ')}</span>
+      </button>`;
+    }).join('')}</div>`);
+  pushStep(b, () => { RUN.primaryClanKey = null; });
+}
+
+function pickPrimaryClan(k) {
+  RUN.primaryClanKey = k;
+  const c = CLANS[k];
+  lockBubble(SS().querySelector('.bbl:last-child'));
+  addBubble(`<div class="bq">Primary Clan</div><div class="bans">${c.icon} ${c.full}</div>`);
+  setTimeout(() => askPrimaryChampion(k), 280);
+}
+
+// STEP 2 — Primary champion (choose between primary or secondary champ)
+function askPrimaryChampion(k) {
+  const c = CLANS[k];
+  const b = addBubble(`
+    <div class="bq">Step 2 of 9 — Primary Champion</div>
+    <div class="btitle">Which champion are you running?</div>
+    <div class="bbody">Pick either the primary or secondary champion for ${c.full}.</div>
+    <div class="bgrid">${c.champions.map(ch => `
+      <button class="pbtn" onclick="pickPrimaryChampion('${k}','${ch.id}')">
+        <span class="pn">${ch.name}</span>
+        <span class="pd">${ch.role} Champion${ch.paths ? ' · ' + ch.paths.map(p=>p.name).join(' / ') : ' · ' + ch.variants.map(v=>v.name).join(' / ')}</span>
+      </button>`).join('')}</div>
+    <button class="back-btn" onclick="goBack()">← Back</button>`);
+  pushStep(b, () => { RUN.primaryClanKey = null; RUN.primaryChampId = null; RUN.primaryChampName = null; });
+}
+
+function pickPrimaryChampion(clanKey, champId) {
+  const c = CLANS[clanKey];
+  const champ = c.champions.find(ch => ch.id === champId);
+  RUN.primaryChampId = champId;
+  RUN.primaryChampName = champ.name;
+  RUN.primaryPathId = null;
+  RUN.primaryPathName = null;
+  lockBubble(SS().querySelector('.bbl:last-child'));
+  addBubble(`<div class="bq">Primary Champion</div><div class="bans">⚔ ${champ.name}</div>`);
+  // Only show path step if this champion has paths
+  if (champ.paths && champ.paths.length > 0) {
+    setTimeout(() => askPrimaryPath(clanKey, champId), 280);
+  } else {
+    setTimeout(() => askAlliedClan(), 280);
+  }
+}
+
+// STEP 3 — Primary path
+// Primary champs have "paths", secondary champs have "variants"
+function askPrimaryPath(clanKey, champId) {
+  const c = CLANS[clanKey];
+  const champ = c.champions.find(ch => ch.id === champId);
+
+  if (champ.paths) {
+    // Classic path selection for primary champions
+    const b = addBubble(`
+      <div class="bq">Step 3 of 9 — Primary Path</div>
+      <div class="btitle">Which path for ${champ.name}?</div>
+      <div class="bbody">Determines your champion's Rank III power.</div>
+      <div class="bgrid">${champ.paths.map(p => `
+        <button class="pbtn" onclick="pickPrimaryPath('${p.id}','${p.name.replace(/'/g,"\\'")}')">
+          <span class="pn">${p.name}</span>
+          <span class="pd">${p.desc}</span>
+        </button>`).join('')}</div>
+      <button class="back-btn" onclick="goBack()">← Back</button>`);
+    pushStep(b, () => { RUN.primaryChampId = null; RUN.primaryChampName = null; RUN.primaryPathId = null; RUN.primaryPathName = null; });
+  } else {
+    // Variant selection for secondary champions used as primary
+    const b = addBubble(`
+      <div class="bq">Step 3 of 9 — Primary Variant</div>
+      <div class="btitle">Which variant for ${champ.name}?</div>
+      <div class="bbody">Choose your starting spell and play style.</div>
+      <div class="bgrid">${champ.variants.map(v => `
+        <button class="pbtn" onclick="pickPrimaryPath('${v.id}','${v.name.replace(/'/g,"\\'")}')">
+          <span class="pn">${v.name} + ${v.startingSpell}</span>
+          <span class="pd"><strong>${v.champDesc}</strong><br>${v.spellDesc}<br><em>${v.style}</em></span>
+        </button>`).join('')}</div>
+      <button class="back-btn" onclick="goBack()">← Back</button>`);
+    pushStep(b, () => { RUN.primaryChampId = null; RUN.primaryChampName = null; RUN.primaryPathId = null; RUN.primaryPathName = null; });
+  }
+}
+
+function pickPrimaryPath(pathId, pathName) {
+  RUN.primaryPathId = pathId;
+  RUN.primaryPathName = pathName;
+  lockBubble(SS().querySelector('.bbl:last-child'));
+  addBubble(`<div class="bq">Primary Path</div><div class="bans">⚔ ${pathName}</div>`);
+  setTimeout(() => askAlliedClan(), 280);
+}
+
+// STEP 4 — Allied clan (exclude primary clan)
+function askAlliedClan() {
+  const availableKeys = CLAN_KEYS.filter(k => k !== RUN.primaryClanKey);
+  const b = addBubble(`
+    <div class="bq">Step 4 of 9 — Allied Clan</div>
+    <div class="btitle">Which is your allied clan?</div>
+    <div class="bbody">Your secondary champion and support cards.</div>
+    <div class="bgrid g2">${availableKeys.map(k => {
+      const c = CLANS[k];
+      return `<button class="cbtn ${c.cls}" onclick="pickAlliedClan('${k}')">
+        <span class="ci">${c.icon}</span>
+        <span class="cn">${c.full}</span>
+        <span class="cs">${c.champions.map(ch=>ch.name).join(' / ')}</span>
+      </button>`;
+    }).join('')}</div>
+    <button class="back-btn" onclick="goBack()">← Back</button>`);
+  pushStep(b, () => { RUN.primaryPathId = null; RUN.primaryPathName = null; RUN.alliedClanKey = null; });
+}
+
+function pickAlliedClan(k) {
+  RUN.alliedClanKey = k;
+  const c = CLANS[k];
+  lockBubble(SS().querySelector('.bbl:last-child'));
+  addBubble(`<div class="bq">Allied Clan</div><div class="bans">${c.icon} ${c.full}</div>`);
+  setTimeout(() => askAlliedChampion(k), 280);
+}
+
+// STEP 5 — Allied champion — just 2 choices showing name + starting card
+function askAlliedChampion(k) {
+  const c = CLANS[k];
+  const b = addBubble(`
+    <div class="bq">Step 5 of 9 — Allied Champion</div>
+    <div class="btitle">Which champion for ${c.full}?</div>
+    <div class="bgrid">${c.champions.map(ch => `
+      <button class="pbtn" onclick="pickAlliedChampion('${k}','${ch.id}')">
+        <span class="pn">${ch.name}</span>
+        <span class="pd">Starts with <strong>${ch.startingCard}</strong> — ${ch.startingCardDesc}</span>
+      </button>`).join('')}</div>
+    <button class="back-btn" onclick="goBack()">← Back</button>`);
+  pushStep(b, () => { RUN.alliedClanKey = null; RUN.alliedChampId = null; RUN.alliedChampName = null; });
+}
+
+function pickAlliedChampion(clanKey, champId) {
+  const c = CLANS[clanKey];
+  const champ = c.champions.find(ch => ch.id === champId);
+  RUN.alliedChampId = champId;
+  RUN.alliedChampName = champ.name;
+  lockBubble(SS().querySelector('.bbl:last-child'));
+  addBubble(`<div class="bq">Allied Champion</div><div class="bans">🛡 ${champ.name}</div>`);
+  setTimeout(askCovenant, 280);
+}
+
+// STEP 7 — Covenant
+function askCovenant() {
+  const ranks = [0,1,2,3,4,5,6,7,8,9,10,11,12,15,20,25];
+  const b = addBubble(`
+    <div class="bq">Step 6 of 9 — Covenant</div>
+    <div class="btitle">What covenant rank?</div>
+    <div class="bbody">Higher ranks stack difficulty modifiers.</div>
+    <div class="covg">${ranks.map(n => `<button class="covb" onclick="pickCovenant(${n})">${n}</button>`).join('')}</div>
+    <button class="back-btn" style="margin-top:11px" onclick="goBack()">← Back</button>`);
+  pushStep(b, () => { RUN.alliedVariantId = null; RUN.alliedVariantName = null; RUN.covenant = 0; });
+}
+
+function pickCovenant(n) {
+  RUN.covenant = n;
+  lockBubble(SS().querySelector('.bbl:last-child'));
+  addBubble(`<div class="bq">Covenant</div><div class="bans">⚖ Rank ${n}</div>`);
+  setTimeout(askMutators, 280);
+}
+
+// STEP 8 — Mutators
+function askMutators() {
+  const cats = ['Economy','Deck','Units','Survival','Enemy','Champion','Status','Meta','Misc'];
+  let mhtml = '';
+  cats.forEach(cat => {
+    const ms = MUTATORS.filter(m => m.cat === cat);
+    if (!ms.length) return;
+    mhtml += `<div class="mcat">${cat}</div>`;
+    ms.forEach(m => mhtml += `
+      <button class="mbtn" id="mb_${m.id}" onclick="toggleMutator('${m.id}')">
+        <div class="mchk" id="mc_${m.id}"></div>
+        <div><div class="mn">${m.name}</div><div class="mh">${m.hint}</div></div>
+      </button>`);
+  });
+  const b = addBubble(`
+    <div class="bq">Step 7 of 9 — Mutators</div>
+    <div class="btitle">Any active mutators?</div>
+    <div class="bbody">Tap all that apply. Tap again to deselect.</div>
+    <div class="mutg">${mhtml}</div>
+    <button class="cfbtn" onclick="confirmMutators()">Confirm Mutators →</button>
+    <button class="cfbtn sec" style="margin-top:7px" onclick="confirmMutators()">None — Skip</button>
+    <button class="back-btn" style="margin-top:7px" onclick="goBack()">← Back</button>`);
+  pushStep(b, () => { RUN.covenant = 0; RUN.mutators = new Set(); });
+}
+
+function toggleMutator(id) {
+  if (RUN.mutators.has(id)) {
+    RUN.mutators.delete(id);
+    document.getElementById('mb_' + id).classList.remove('sel');
+    document.getElementById('mc_' + id).textContent = '';
+  } else {
+    RUN.mutators.add(id);
+    document.getElementById('mb_' + id).classList.add('sel');
+    document.getElementById('mc_' + id).textContent = '✓';
+  }
+}
+
+function confirmMutators() {
+  const names = [...RUN.mutators].map(id => {
+    const m = MUTATORS.find(x => x.id === id);
+    return m ? m.name : id;
+  });
+  lockBubble(SS().querySelector('.bbl:last-child'));
+  addBubble(`<div class="bq">Mutators</div><div class="bans">🎲 ${names.length ? names.join(', ') : 'None'}</div>`);
+  setTimeout(askRing, 280);
+}
+
+// STEP 9 — Ring
+function askRing() {
+  const b = addBubble(`
+    <div class="bq">Step 8 of 9 — Current Ring</div>
+    <div class="btitle">Which ring are you on?</div>
+    <div class="bbody">1 = just started · 8 = Seraph · 9 = Last Divinity (DLC)</div>
+    <div class="rg">${[1,2,3,4,5,6,7,8,9].map(n => `<button class="rbtn" onclick="pickRing(${n})">${n}</button>`).join('')}</div>
+    <button class="back-btn" style="margin-top:11px" onclick="goBack()">← Back</button>`);
+  pushStep(b, () => { RUN.mutators = new Set(); RUN.ring = 1; });
+}
+
+function pickRing(n) {
+  RUN.ring = n;
+  lockBubble(SS().querySelector('.bbl:last-child'));
+  addBubble(`<div class="bq">Current Ring</div><div class="bans">🚂 Ring ${n}</div>`);
+  setTimeout(askResources, 280);
+}
+
+// STEP 10 — Resources
+function askResources() {
+  const b = addBubble(`
+    <div class="bq">Step 9 of 9 — Resources</div>
+    <div class="btitle">Pyre HP &amp; Gold</div>
+    <div class="bbody">Your current resource state.</div>
+    <div class="statrow">
+      <div class="statc">
+        <div class="slbl">🔥 Pyre HP</div>
+        <div class="sctl">
+          <button class="spm" onclick="adjustStat('pyreHP',-10)">−</button>
+          <div class="sval" id="vPyre">200</div>
+          <button class="spm" onclick="adjustStat('pyreHP',10)">+</button>
+        </div>
+      </div>
+      <div class="statc">
+        <div class="slbl">💰 Gold</div>
+        <div class="sctl">
+          <button class="spm" onclick="adjustStat('gold',-10)">−</button>
+          <div class="sval" id="vGold">0</div>
+          <button class="spm" onclick="adjustStat('gold',10)">+</button>
+        </div>
+      </div>
+    </div>
+    <button class="cfbtn" style="margin-top:11px" onclick="confirmResources()">Confirm →</button>
+    <button class="back-btn" style="margin-top:7px" onclick="goBack()">← Back</button>`);
+  pushStep(b, () => { RUN.ring = 1; RUN.pyreHP = 200; RUN.gold = 0; });
+}
+
+function adjustStat(key, delta) {
+  RUN[key] = Math.max(0, (RUN[key] || 0) + delta);
+  const el = document.getElementById(key === 'pyreHP' ? 'vPyre' : 'vGold');
+  if (el) el.textContent = RUN[key];
+}
+
+function confirmResources() {
+  lockBubble(SS().querySelector('.bbl:last-child'));
+  addBubble(`<div class="bq">Resources</div><div class="bans">🔥 ${RUN.pyreHP} HP &nbsp;·&nbsp; 💰 ${RUN.gold}g</div>`);
+  setTimeout(showSummary, 280);
+}
+
+// SUMMARY
+function showSummary() {
+  const primaryClan = CLANS[RUN.primaryClanKey];
+  const alliedClan = CLANS[RUN.alliedClanKey];
+  const pills = [
+    `<span class="spill">${primaryClan ? primaryClan.icon + ' ' + primaryClan.full : '?'} · ${RUN.primaryChampName || '?'} · ${RUN.primaryPathName || '?'}</span>`,
+    `<span class="spill">${alliedClan ? alliedClan.icon + ' ' + alliedClan.full : '?'} · ${RUN.alliedChampName || '?'} · ${RUN.alliedVariantName || '?'}</span>`,
+    `<span class="spill">Covenant ${RUN.covenant}</span>`,
+    `<span class="spill">Ring ${RUN.ring}</span>`,
+    `<span class="spill">🔥 ${RUN.pyreHP} HP</span>`,
+    `<span class="spill">💰 ${RUN.gold}g</span>`,
+    RUN.mutators.size ? `<span class="spill">${RUN.mutators.size} mutator${RUN.mutators.size > 1 ? 's' : ''}</span>` : '',
+  ].join('');
+
+  addBubble(`
+    <div class="bq">Setup Complete</div>
+    <div class="btitle">Build locked in.</div>
+    <div class="bbody">Tap <strong>⚡ Share Run</strong> for instant AI analysis. Use the <strong>Store</strong> tab to track items as you find them.</div>
+    <div class="spills">${pills}</div>
+    <button class="cfbtn" style="margin-top:13px" onclick="openAI(true)">⚡ Get First Analysis</button>
+    <button class="cfbtn sec" style="margin-top:8px" onclick="switchTab('store')">🏪 Open Item Tracker</button>
+    <button class="cfbtn sec" style="margin-top:8px" onclick="resetRun()">↺ Start Over</button>`);
+  document.getElementById('shareBtn').classList.add('ready');
+}
+
+// ══════════════════════════════════════════════════════
+// STORE
+// ══════════════════════════════════════════════════════
+let sSearch = '';
+const openSecs = new Set(['herzal']);
+
+const MAP_NODES = [
+  {id:'herzal',       art:'⚗',  cls:'sb-herzal',   title:"Herzal's Hoard",       sub:'Pick 1 of 2 artifacts (skip for 25g) · guaranteed Rings 1, 4, 7',       trackable:true,  itemsFn:()=>ARTIFACT_DB.filter(a=>a.source&&a.source.includes("Herzal")).sort((a,b)=>a.name.localeCompare(b.name))},
+  {id:'divine',       art:'✦',  cls:'sb-divine',   title:'Divine Hoard',          sub:'DLC · Pick artifact for Pact Shards · guaranteed in Limbo',             trackable:true,  itemsFn:()=>ARTIFACT_DB.filter(a=>a.source&&a.source.includes("Herzal")).sort((a,b)=>a.name.localeCompare(b.name))},
+  {id:'trinkets',     art:'🏺', cls:'sb-trinkets',  title:'Merchant of Trinkets',  sub:'Buy trinket artifacts · Rings 5, 7, 8 (always Ring 8)',                 trackable:true,  itemsFn:()=>ARTIFACT_DB.filter(a=>a.source&&a.source.includes('Trinkets')).sort((a,b)=>a.name.localeCompare(b.name))},
+  {id:'steel',        art:'⚔',  cls:'sb-steel',    title:'Merchant of Steel',     sub:'Buy unit upgrades & purge cards · Rings 2, 3, 4, 7, 8',                trackable:true,  itemsFn:()=>UNIT_UPGRADES.sort((a,b)=>a.name.localeCompare(b.name))},
+  {id:'magic',        art:'✨',  cls:'sb-magic',    title:'Merchant of Magic',     sub:'Buy spell upgrades & purge cards · Rings 2, 3, 4, 6, 8',               trackable:true,  itemsFn:()=>SPELL_UPGRADES.sort((a,b)=>a.name.localeCompare(b.name))},
+  {id:'boss',         art:'💀',  cls:'sb-boss',     title:'Boss Rewards',          sub:'Pick major artifact after beating Rings 3, 6 & 8',                     trackable:true,  itemsFn:()=>BOSS_DATA.map(b=>({name:b.name+' Reward',desc:b.reward||''}))},
+  {id:'darkforge',    art:'🔨',  cls:'sb-forge',    title:'Dark Forge',            sub:'Upgrade your Champion (woman with hammer) · guaranteed Rings 1, 4, 7', trackable:false, info:'Choose 1 of 2 randomly offered champion upgrade paths. Earlier picks reappear in later forges, locking you out of all 3 paths in one run. Plan from Ring 1.'},
+  {id:'hellvent',     art:'🌀',  cls:'sb-hellvent', title:'Hellvent',              sub:'Duplicate any card · Rings 3, 7, 8',                                   trackable:false, info:'Duplicate any card except your Champion. Duplicating a unit with an essence also gives +15g. Best used on fully upgraded spells or key banner units with essences.'},
+  {id:'unstable',     art:'⏳',  cls:'sb-unstable', title:'Unstable Vortex',       sub:'Holds & upgrades your cards over time · Rings 4, 5, 6, 8',             trackable:false, info:'Give cards to the keeper — the longer he holds them the stronger the upgrade. Retrieve upgraded cards later. Great for spells you do not need immediately.'},
+  {id:'unitbanner',   art:'🚩',  cls:'sb-banner',   title:'Unit Banner',           sub:'Pick a clan banner unit · Rings 1, 2, 4',                              trackable:false, info:'Choose a Primary or Secondary clan Banner Unit from 2–3 options. Two banners cannot appear on the same side, and the same type cannot appear on both sides of the rail.'},
+  {id:'pyreremains',  art:'🔥',  cls:'sb-pyre',     title:'Pyre Remains',          sub:'Restore 20 Pyre HP · available most rings',                            trackable:false, info:'Faint embers restore 20 Pyre Health. Free and always worth taking if your Pyre has taken damage.'},
+  {id:'forgotten',    art:'💰',  cls:'sb-forgotten',title:'Forgotten Boons',       sub:'Free gold stash (+75g) · available most rings',                        trackable:false, info:'75 gold sitting in a stash. Only appears on one path per ring. Always worth routing for if gold is low or a merchant is nearby.'},
+  {id:'caverns',      art:'🗿',  cls:'sb-caverns',  title:'Concealed Caverns',     sub:'Random event: artifacts, upgrades, consumables · most rings',          trackable:false, info:'21+ possible random events. Can yield artifacts, card upgrades, unit consumables, gold, or story events. Cannot leave after entering — you must pick a prize or depart empty.'},
+  {id:'divinetemple', art:'🏛',  cls:'sb-dtemple',  title:'Divine Temple',         sub:'DLC · Upgrade spells or fuse units for Pact Shards',                   trackable:false, info:'Trade Pact Shards to: upgrade a spell left (+10 shards) or right (+15 shards), fuse two units together (+25 shards), or take the Pact (+25 shards). Fused unit gains essence of sacrificed unit.'},
+  {id:'divineboons',  art:'⚡',  cls:'sb-dboons',   title:'Divine Boons',          sub:'DLC · Gold or artifact for Pact Shards · Limbo + most rings',          trackable:false, info:'Choose: gain 100g for 10 shards, or gain an artifact for 15 shards (pick from 3, or skip for +25g). Always present in Limbo.'},
+  {id:'purged',       art:'🗑',  cls:'sb-purged',   title:'Purged Cards',          sub:'Track cards removed from your deck this run',                          trackable:true,  itemsFn:()=>[]},
+];
+const STORE_DEFS = MAP_NODES;
+
+function renderStore() {
+  const el = document.getElementById('storeState');
+  el.style.background = '#000';
+  el.style.color = '#fff';
+
+  const allAcq = Object.entries(RUN.acquired).flatMap(([s,arr]) => arr.map(n => ({s,n})));
+  const acqHtml = allAcq.length
+    ? allAcq.map(a => `<span class="achip" onclick="removeAcquired('${a.s}','${a.n.replace(/'/g,"\\'")}')">✓ ${a.n} ✕</span>`).join('')
+    : '<span style="font-size:.7rem;color:rgba(255,255,255,.35);font-style:italic">Tap items below to mark them acquired.</span>';
+
+  const secsHtml = STORE_DEFS.map(def => {
+    const open = openSecs.has(def.id);
+
+    if (!def.trackable) {
+      // Info-only node — show description, no item list
+      const body = `<div class="store-banner-body"><div style="padding:12px 15px;font-size:.78rem;color:rgba(255,255,255,.65);line-height:1.6;">${def.info}</div></div>`;
+      return `<div class="store-banner ${def.cls}">
+        <div class="store-banner-hdr" onclick="toggleSection('${def.id}')">
+          <div class="store-banner-art">${def.art}</div>
+          <div class="store-banner-info">
+            <div class="store-banner-name">${def.title}</div>
+            <div class="store-banner-sub">${def.sub}</div>
+          </div>
+          <div class="store-banner-badge">${open ? '▲' : '▼'}</div>
+        </div>
+        ${open ? body : ''}
+      </div>`;
+    }
+
+    const items = def.itemsFn ? def.itemsFn() : [];
+    const q = sSearch.toLowerCase();
+    const filtered = q ? items.filter(i => i.name.toLowerCase().includes(q) || (i.desc||'').toLowerCase().includes(q)) : items;
+    const got = (RUN.acquired[def.id]||[]).length;
+    const badge = got ? `${got} acquired` : `${filtered.length} items`;
+    const badgeCls = got ? 'store-banner-badge has' : 'store-banner-badge';
+
+    let body = '';
+    if (def.id === 'purged') {
+      const chips = (RUN.acquired.purged||[]).map(n =>
+        `<span class="achip" onclick="removeAcquired('purged','${n.replace(/'/g,"\\'")}')">🗑 ${n} ✕</span>`
+      ).join('');
+      body = `<div style="padding:12px 14px;background:#000;">
+        <div style="font-size:.72rem;color:rgba(255,255,255,.45);margin-bottom:8px;">Type a card name you purged, then tap Add.</div>
+        <div style="display:flex;gap:7px;">
+          <input id="purgeIn" style="flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:9px 12px;color:#fff;font-size:.8rem;font-family:Inter,sans-serif;outline:none;" placeholder="Card name…">
+          <button onclick="addPurge()" style="background:#fff;color:#000;border:none;border-radius:8px;padding:9px 14px;font-size:.76rem;font-weight:700;cursor:pointer;font-family:Inter,sans-serif;">Add</button>
+        </div>
+        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;">${chips}</div>
+      </div>`;
+    } else {
+      body = `<div class="sitems">${filtered.length ? filtered.map(item => {
+        const got2 = (RUN.acquired[def.id]||[]).includes(item.name);
+        return `<div class="sitem${got2?' got':''}" onclick="toggleItem('${def.id}','${item.name.replace(/'/g,"\\'")}')">
+          <div class="sichk">${got2?'✓':''}</div>
+          <div>
+            <div class="siname">${item.name}</div>
+            ${item.desc ? `<div class="sidesc">${item.desc}</div>` : ''}
+          </div>
+        </div>`;
+      }).join('') : '<div style="padding:12px 4px;font-size:.74rem;color:rgba(255,255,255,.35);">No items match your search.</div>'}</div>`;
+    }
+
+    return `<div class="store-banner ${def.cls}">
+      <div class="store-banner-hdr" onclick="toggleSection('${def.id}')">
+        <div class="store-banner-art">${def.art}</div>
+        <div class="store-banner-info">
+          <div class="store-banner-name">${def.title}</div>
+          <div class="store-banner-sub">${def.sub}</div>
+        </div>
+        <div class="${badgeCls}">${badge}</div>
+      </div>
+      ${open ? `<div class="store-banner-body">${body}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  el.innerHTML = `<div style="padding:12px 13px 100px;background:#000;">
+    <div class="achips"><span class="aclbl">Acquired This Run</span>${acqHtml}</div>
+    <input class="srch" placeholder="🔍  Search all items…" value="${sSearch}" oninput="sSearch=this.value;renderStore()">
+    ${secsHtml}
+  </div>`;
+}
+
+function toggleSection(id) {
+  openSecs.has(id) ? openSecs.delete(id) : openSecs.add(id);
+  renderStore();
+}
+function toggleItem(sec, name) {
+  const arr = RUN.acquired[sec] || (RUN.acquired[sec] = []);
+  const i = arr.indexOf(name);
+  i > -1 ? arr.splice(i, 1) : arr.push(name);
+  renderStore();
+}
+function removeAcquired(sec, name) {
+  const arr = RUN.acquired[sec] || [];
+  const i = arr.indexOf(name);
+  if (i > -1) arr.splice(i, 1);
+  renderStore();
+}
+function addPurge() {
+  const el = document.getElementById('purgeIn');
+  if (!el) return;
+  const n = el.value.trim();
+  if (!n) return;
+  if (!RUN.acquired.purged) RUN.acquired.purged = [];
+  if (!RUN.acquired.purged.includes(n)) RUN.acquired.purged.push(n);
+  el.value = '';
+  renderStore();
+}
+
+// ══════════════════════════════════════════════════════
+// RUN SNAPSHOT — feeds the AI
+// ══════════════════════════════════════════════════════
+function snapshot() {
+  const primaryClan = CLANS[RUN.primaryClanKey];
+  const alliedClan = CLANS[RUN.alliedClanKey];
+  const mutNames = [...RUN.mutators].map(id => {
+    const m = MUTATORS.find(x => x.id === id);
+    return m ? `${m.name} (${m.hint})` : id;
+  }).join(', ') || 'None';
+
+  const allAcq = Object.entries(RUN.acquired).flatMap(([s,arr]) => arr.map(n => `  ${s}: ${n}`)).join('\n') || '  None yet';
+
+  const acqArtifacts = [...(RUN.acquired.herzal||[]), ...(RUN.acquired.trinkets||[]), ...(RUN.acquired.boss||[])];
+  const artDetails = acqArtifacts.map(n => {
+    const a = ARTIFACT_DB.find(x => x.name === n);
+    return a ? `  ${a.name}: ${a.desc}` : null;
+  }).filter(Boolean).join('\n') || '  None';
+
+  const ringInfo = RING_MAP.find(r => r.ring === RUN.ring);
+  const bossInfo = BOSS_DATA.find(b => b.ring === RUN.ring);
+
+  return `=== MONSTER TRAIN RUN STATE ===
+PRIMARY CLAN: ${primaryClan ? primaryClan.full : 'Not set'}
+PRIMARY CHAMPION: ${RUN.primaryChampName || 'Not set'} | Path/Variant: ${RUN.primaryPathName || 'Not set'}
+ALLIED CLAN: ${alliedClan ? alliedClan.full : 'Not set'}
+ALLIED CHAMPION: ${RUN.alliedChampName || 'Not set'} | Variant/Path: ${RUN.alliedVariantName || 'Not set'}
+Covenant: ${RUN.covenant} | Ring: ${RUN.ring}/9 | Pyre HP: ${RUN.pyreHP} | Gold: ${RUN.gold}g
+Mutators: ${mutNames}
+
+ITEMS ACQUIRED:
+${allAcq}
+
+ARTIFACT DETAILS (acquired):
+${artDetails}
+
+ITEMS TRACKED IN SHOPS:
+Steel upgrades seen: ${(RUN.acquired.steel||[]).join(', ') || 'None'}
+Magic upgrades seen: ${(RUN.acquired.magic||[]).join(', ') || 'None'}
+Purged cards: ${(RUN.acquired.purged||[]).join(', ') || 'None'}
+
+=== CURRENT RING CONTEXT ===
+${ringInfo ? `Ring ${ringInfo.ring}: ${ringInfo.name} — ${ringInfo.notes}` : 'Standard ring.'}
+${bossInfo ? `BOSS THIS RING: ${bossInfo.name}\n  Mechanic: ${bossInfo.mechanic}\n  Tips: ${bossInfo.tips}` : 'No major boss at this ring.'}`;
+}
+
+// ══════════════════════════════════════════════════════
+// AI CHAT
+// ══════════════════════════════════════════════════════
+function openAI(share) {
+  document.getElementById('aiOv').classList.add('open');
+  if (share && RUN.primaryClanKey) setTimeout(shareRun, 320);
+}
+function closeAI() {
+  document.getElementById('aiOv').classList.remove('open');
+}
+
+function aMsg(text, cls = '') {
+  const el = document.getElementById('aimsgs');
+  const d = document.createElement('div');
+  d.className = 'aimsg ' + cls;
+  d.textContent = text;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+  return d;
+}
+
+async function shareRun() {
+  if (!getKey()) { document.getElementById('keyMod').classList.remove('h'); return; }
+  if (!RUN.primaryClanKey) { aMsg('Complete your team setup on the Team tab first.', 'think'); return; }
+  const snap = snapshot();
+  const thinking = aMsg('Analyzing your run…', 'think');
+  await callAI(
+    `You are an elite Monster Train strategy advisor with expert knowledge of all clans, paths, artifacts, synergies, and mechanics.\n\nHere is the current run state:\n${snap}\n\nGive a sharp, concise run assessment covering:\n1. Win condition for this build\n2. What is currently working\n3. What is at risk or underdeveloped\n4. Top 2-3 priorities for the next 1-2 rings\n\nBe specific. Reference actual card names, artifact names, and mechanical interactions. No generic advice.`,
+    thinking
+  );
+}
+
+async function sendAI() {
+  const el = document.getElementById('aiinput');
+  const q = el.value.trim();
+  if (!q) return;
+  if (!getKey()) { document.getElementById('keyMod').classList.remove('h'); return; }
+  el.value = '';
+  el.style.height = 'auto';
+  aMsg(q, 'u');
+  const snap = RUN.primaryClanKey ? snapshot() : 'No run state — user has not completed team setup yet.';
+  const thinking = aMsg('Thinking…', 'think');
+  await callAI(
+    `You are an elite Monster Train strategy advisor.\n\nCurrent run state:\n${snap}\n\nPlayer question: ${q}\n\nAnswer concisely and specifically, referencing actual game mechanics, card names, and synergies relevant to this exact build.`,
+    thinking
+  );
+}
+
+async function callAI(prompt, thinkEl) {
+  document.getElementById('aisend').disabled = true;
+  try {
+    const msgs = [...RUN.aiHistory, {role:'user', content:prompt}];
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1200,
+        messages: msgs
+      })
+    });
+    const data = await resp.json();
+    thinkEl.remove();
+    if (data.error) {
+      aMsg('Error: ' + data.error.message, 'err');
+    } else {
+      const reply = (data.content || []).map(c => c.text || '').join('');
+      aMsg(reply);
+      RUN.aiHistory.push({role:'user', content:prompt});
+      RUN.aiHistory.push({role:'assistant', content:reply});
+      if (RUN.aiHistory.length > 20) RUN.aiHistory = RUN.aiHistory.slice(-20);
+    }
+  } catch(e) {
+    thinkEl.remove();
+    aMsg('Network error: ' + e.message, 'err');
+  }
+  document.getElementById('aisend').disabled = false;
+}
+
+function aiKD(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendAI(); }
+}
+
+// ══════════════════════════════════════════════════════
+// END RUN
+// ══════════════════════════════════════════════════════
+async function endRun(result) {
+  if (!getKey()) { document.getElementById('keyMod').classList.remove('h'); return; }
+  const snap = snapshot();
+  const emoji = result === 'win' ? '🏆' : '💀';
+  const thinking = aMsg(`${emoji} Run ended — requesting full post-run debrief…`, 'think');
+  await callAI(
+    `You are an elite Monster Train strategy coach. This run just ended in a ${result === 'win' ? 'VICTORY' : 'DEFEAT'}.\n\nFull run record:\n${snap}\n\nProvide a complete post-run debrief:\n1. Root cause of ${result === 'win' ? 'the win' : 'the loss'}\n2. What played out well\n3. What could have been done differently (specific card choices, item decisions, floor placement)\n4. Top 3 recommendations for the next run with this or a similar build\n5. One alternative build direction that addresses any weaknesses identified\n\nBe honest, specific, and coach-level insightful.`,
+    thinking
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// RESET
+// ══════════════════════════════════════════════════════
+function resetRun() {
+  Object.assign(RUN, {
+    primaryClanKey: null, primaryChampId: null, primaryChampName: null, primaryPathId: null, primaryPathName: null,
+    alliedClanKey: null, alliedChampId: null, alliedChampName: null, alliedVariantId: null, alliedVariantName: null,
+    covenant: 0, mutators: new Set(), ring: 1, pyreHP: 200, gold: 0,
+    acquired: {herzal:[],divine:[],trinkets:[],steel:[],magic:[],boss:[],purged:[]},
+    aiHistory: [], done: false
+  });
+  document.getElementById('aiOv').classList.remove('open');
+  document.getElementById('aimsgs').innerHTML = '';
+  document.getElementById('shareBtn').classList.remove('ready');
+  switchTab('setup');
+  setTimeout(startFlow, 100);
+}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  checkKey();
+  startFlow();
+  const inp = document.getElementById('aiinput');
+  inp.addEventListener('input', () => {
+    inp.style.height = 'auto';
+    inp.style.height = Math.min(inp.scrollHeight, 80) + 'px';
+  });
+});
+</script>
+
+</body>
+</html>
